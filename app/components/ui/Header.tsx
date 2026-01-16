@@ -1,11 +1,11 @@
 'use client';
 
-import { Mountain, MessageSquare, BarChart3 } from 'lucide-react';
+import { Mountain, MessageSquare, BarChart3, Map } from 'lucide-react';
 import clsx from 'clsx';
 
 interface HeaderProps {
-  activeTab: 'dashboard' | 'chat';
-  onTabChange: (tab: 'dashboard' | 'chat') => void;
+  activeTab: 'dashboard' | 'chat' | 'map';
+  onTabChange: (tab: 'dashboard' | 'chat' | 'map') => void;
 }
 
 export function Header({ activeTab, onTabChange }: HeaderProps) {
@@ -41,6 +41,18 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
             >
               <BarChart3 size={16} />
               Dashboard
+            </button>
+            <button
+              onClick={() => onTabChange('map')}
+              className={clsx(
+                'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all',
+                activeTab === 'map'
+                  ? 'bg-white/10 text-white'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+              )}
+            >
+              <Map size={16} />
+              Map Explorer
             </button>
             <button
               onClick={() => onTabChange('chat')}

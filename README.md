@@ -68,18 +68,66 @@ When both are configured, PAT takes precedence.
 
 ## Deployment to Databricks Apps
 
-1. Ensure your `databricks.yaml` is configured with the correct resource IDs.
+### Manual Deployment
+
+1. Ensure your `app.yaml` is configured with the correct resource IDs.
 
 2. Deploy using the Databricks CLI:
    ```bash
-   databricks apps deploy
+   databricks apps deploy natural-resources-revenue --source-code-path .
    ```
 
 The app will automatically receive OAuth credentials from the Databricks Apps runtime.
 
+### Automated Deployment with GitHub Actions
+
+The repository includes GitHub Actions workflows for CI/CD:
+
+- **`.github/workflows/ci.yml`**: Runs on every PR and push to `main`
+  - Linting and type checking
+  - Build verification
+
+- **`.github/workflows/deploy.yml`**: Deploys to Databricks Apps
+  - Triggered on push to `main` or manually via workflow dispatch
+  - Supports staging/production environments
+
+#### Setup GitHub Actions
+
+1. **Configure Repository Secrets**
+
+   Go to your repository's **Settings → Secrets and variables → Actions** and add:
+
+   | Secret | Description |
+   |--------|-------------|
+   | `DATABRICKS_HOST` | Your Databricks workspace URL (e.g., `https://your-workspace.cloud.databricks.com`) |
+   | `DATABRICKS_TOKEN` | A Databricks personal access token or service principal token with Apps deployment permissions |
+
+2. **Configure Environments** (Optional)
+
+   For environment-specific deployments, create environments in **Settings → Environments**:
+   - `production` - For production deployments
+   - `staging` - For staging/testing deployments
+
+   You can add environment-specific secrets and protection rules (e.g., required reviewers).
+
+3. **Trigger Deployment**
+
+   - **Automatic**: Push to `main` branch
+   - **Manual**: Go to **Actions → Deploy to Databricks Apps → Run workflow**
+
+#### Required Permissions
+
+The Databricks token needs these permissions:
+- Apps: Create, Update, Deploy
+- Access to the SQL Warehouse, Genie Space, and Model Serving endpoint specified in `app.yaml`
+
 ## Project Structure
 
 ```
+├── .github/
+│   └── workflows/
+│       ├── ci.yml              # CI pipeline (lint, type check, build)
+│       └── deploy.yml          # Databricks Apps deployment
 ├── app/
 │   ├── layout.tsx              # Root layout with theme
 │   ├── page.tsx                # Main dashboard
@@ -98,7 +146,7 @@ The app will automatically receive OAuth credentials from the Databricks Apps ru
 │   ├── databricks-sql.ts       # SQL query client
 │   ├── genie.ts                # Genie API client
 │   └── commodity-llm.ts        # LLM context client
-└── databricks.yaml             # Databricks Apps manifest
+└── app.yaml                    # Databricks Apps manifest
 ```
 
 ## Tech Stack

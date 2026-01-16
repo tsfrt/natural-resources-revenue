@@ -12,6 +12,7 @@ import { RevenueMap } from './components/charts/RevenueMap';
 import { ForecastChart } from './components/charts/ForecastChart';
 import { SankeyFlow } from './components/charts/SankeyFlow';
 import { CommoditySunburst } from './components/charts/CommoditySunburst';
+import { FullScreenMap } from './components/charts/FullScreenMap';
 import { ChatTabs } from './components/chat/ChatTabs';
 
 // Types for API responses
@@ -78,7 +79,7 @@ async function fetchData<T>(url: string): Promise<T> {
 }
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'chat'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'chat' | 'map'>('dashboard');
   const [selectedCommodity, setSelectedCommodity] = useState<string | undefined>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -173,6 +174,26 @@ export default function Dashboard() {
     setSelectedStates([]);
     setDateRange({ start: '2019-01', end: '2024-12' });
   }, []);
+
+  if (activeTab === 'map') {
+    return (
+      <div className="h-screen flex flex-col">
+        <Header activeTab={activeTab} onTabChange={setActiveTab} />
+        <main className="flex-1 relative overflow-hidden">
+          {loading ? (
+            <div className="absolute inset-0 flex items-center justify-center bg-surface-100">
+              <div className="flex flex-col items-center gap-4">
+                <div className="animate-spin rounded-full h-12 w-12 border-4 border-amber-400 border-t-transparent" />
+                <p className="text-gray-400">Loading map data...</p>
+              </div>
+            </div>
+          ) : (
+            <FullScreenMap stateData={stateData} />
+          )}
+        </main>
+      </div>
+    );
+  }
 
   if (activeTab === 'chat') {
     return (
