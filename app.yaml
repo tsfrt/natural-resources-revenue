@@ -1,0 +1,37 @@
+# Databricks Apps configuration
+# https://docs.databricks.com/en/dev-tools/databricks-apps/configuration.html
+
+command:
+  - npm
+  - run
+  - start
+
+env:
+  - name: DATABRICKS_CLIENT_ID
+    valueFrom: DATABRICKS_CLIENT_ID
+  - name: DATABRICKS_CLIENT_SECRET
+    valueFrom: DATABRICKS_CLIENT_SECRET
+  - name: SQL_WAREHOUSE_ID
+    value: 8baced1ff014912d
+  - name: GENIE_SPACE_ID
+    value: 01f07f57178e11a0be3af8f43e5cc0b4
+  - name: MODEL_ENDPOINT_NAME
+    value: databricks-gpt-5-mini
+  - name: REVENUE_TABLE
+    value: main.tsfrt.natural_resource_revenue
+
+resources:
+  - name: revenue-genie
+    genie_space:
+      id: 01f07f57178e11a0be3af8f43e5cc0b4
+      permission: CAN_RUN
+
+  - name: revenue-warehouse
+    sql_warehouse:
+      id: 8baced1ff014912d
+      permission: CAN_USE
+
+  - name: commodity-llm
+    serving_endpoint:
+      name: databricks-gpt-5-mini
+      permission: CAN_QUERY

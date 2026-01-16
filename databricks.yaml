@@ -1,0 +1,51 @@
+# Databricks Apps configuration for Natural Resources Revenue Dashboard
+app:
+  name: natural-resources-revenue
+  description: Interactive dashboard for visualizing natural resource revenue data with AI-powered insights
+
+command:
+  - npm
+  - run
+  - start
+
+env:
+  # Databricks host URL - injected automatically by Databricks Apps runtime
+  - name: DATABRICKS_HOST
+    valueFrom: context
+  # OAuth token - injected automatically by Databricks Apps runtime
+  - name: DATABRICKS_TOKEN
+    valueFrom: context
+  # OAuth Client ID - for M2M authentication (optional, used if TOKEN not available)
+  - name: DATABRICKS_CLIENT_ID
+    description: OAuth client ID for service principal authentication
+  # OAuth Client Secret - for M2M authentication (optional, used if TOKEN not available)
+  - name: DATABRICKS_CLIENT_SECRET
+    description: OAuth client secret for service principal authentication
+  # SQL Warehouse ID for data queries
+  - name: SQL_WAREHOUSE_ID
+    description: The ID of the SQL warehouse to use for queries
+  # Genie Space ID for natural language data queries
+  - name: GENIE_SPACE_ID
+    description: The ID of the Genie Space configured for revenue data
+  # Model serving endpoint for commodity context
+  - name: MODEL_ENDPOINT_NAME
+    description: The name of the model serving endpoint for LLM queries
+
+resources:
+  # Genie Space for natural language data queries
+  - name: revenue-genie
+    genie_space:
+      id: 01f07f57178e11a0be3af8f43e5cc0b4
+      permission: CAN_RUN
+  
+  # SQL Warehouse for direct data access
+  - name: revenue-warehouse
+    sql_warehouse:
+      id: 8baced1ff014912d
+      permission: CAN_USE
+  
+  # Model Serving endpoint for commodity context enrichment
+  - name: commodity-llm
+    serving_endpoint:
+      name: databricks-gpt-5-mini
+      permission: CAN_QUERY
